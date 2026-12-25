@@ -65,12 +65,10 @@ function renderVideo(
 
       recorder.start();
 
-      let frame = 0;
+      const startedAt = performance.now();
       const drawFrame = () => {
-        if (frame >= totalFrames) {
-          recorder.stop();
-          return;
-        }
+        // Position comes from elapsed time, so the clip lasts the same on 60 Hz and 144 Hz screens.
+        const frame = Math.min(totalFrames, ((performance.now() - startedAt) / 1000) * fps);
 
         const t = frame / totalFrames; // 0 to 1 progress
         const cw = canvas.width;
@@ -152,18 +150,20 @@ function renderVideo(
           }
         }
 
-        frame++;
-        onProgress(Math.round((frame / totalFrames) * 100));
+        onProgress(Math.round(t * 100));
 
         if (frame < totalFrames) {
           requestAnimationFrame(drawFrame);
+        } else {
+          recorder.stop();
+          stream.getTracks().forEach((track) => track.stop());
         }
       };
 
       requestAnimationFrame(drawFrame);
     };
 
-    img.onerror = () => reject(new Error('Failed to load source image'));
+    img.onerror = () => reject(new Error('The image could not be loaded.'));
     img.src = imageUrl;
   });
 }
@@ -260,8 +260,8 @@ export default function VideoGeneratorPage() {
           <VideoIcon className="w-6 h-6 text-brand-blue-400" />
         </div>
         <div>
-          <h2 className="text-2xl font-bold tracking-tight">AI Video Generator</h2>
-          <p className="text-sm text-muted-foreground">Generate cinematic video clips with Ken Burns motion effects.</p>
+          <h2 className="text-2xl font-bold tracking-tight">Animated Clips</h2>
+          <p className="text-sm text-muted-foreground">Turn an AI image into a short clip with camera movement.</p>
         </div>
       </div>
 
@@ -343,7 +343,7 @@ export default function VideoGeneratorPage() {
               <div className="flex gap-2 p-3 bg-brand-blue-500/10 border border-brand-blue-500/20 rounded-xl">
                  <Info className="w-4 h-4 text-brand-blue-400 shrink-0 mt-0.5" />
                  <p className="text-[11px] text-brand-blue-200 leading-relaxed">
-                    Video is rendered in your browser using AI-generated source images with Ken Burns cinematic motion. No server-side processing needed.
+                    Video is rendered in your browser using AI-generated source images with Ken Burns cinematic motion. Keep this tab open until it finishes.
                  </p>
               </div>
 

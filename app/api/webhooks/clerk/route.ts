@@ -1,7 +1,7 @@
 import { Webhook } from 'svix'
 import { headers } from 'next/headers'
 import { WebhookEvent } from '@clerk/nextjs/server'
-import { createUser, deleteUser, updateUser } from '@/actions/user.action'
+import { deleteUser, saveUser } from '@/lib/users'
 import { NextResponse } from 'next/server'
 
 export async function POST(req: Request) {
@@ -26,8 +26,8 @@ export async function POST(req: Request) {
   }
 
   // Get the body
-  const payload = await req.json()
-  const body = JSON.stringify(payload)
+  // The signature covers the exact bytes Clerk sent, so the body must not be re-encoded.
+  const body = await req.text()
 
   // Create a new Svix instance with your secret.
   const wh = new Webhook(WEBHOOK_SECRET)
@@ -48,57 +48,20 @@ export async function POST(req: Request) {
     })
   }
 
-  // Get the ID and type
-  const { id } = evt.data
-  const eventType = evt.type
-
-  // Handle User Created Event
-  if (eventType === 'user.created') {
-    const { id, email_addresses, image_url, first_name, last_name } = evt.data
-
-    const user = {
-      id: id,
-      email: email_addresses[0].email_address,
+  if (evt.type === 'user.created' || evt.type === 'user.updated') {
+    const { id, email_addresses, primary_email_address_id, image_url, first_name, last_name } = evt.data
+    const email = email_addresses.find((e) => e.id === primary_email_address_id) ?? email_addresses[0]
+    await saveUser({
+      id,
+      email: email?.email_address ?? `pending-${id}@users.invalid`,
       firstName: first_name || '',
       lastName: last_name || '',
       imageUrl: image_url,
-    }
-
-    const newUser = await createUser(user)
-
-    if (newUser) {
-      return NextResponse.json({ message: 'User created successfully', user: newUser })
-    }
+    })
   }
 
-  // Handle User Updated Event
-  if (eventType === 'user.updated') {
-    const { id, email_addresses, image_url, first_name, last_name } = evt.data
-
-    const user = {
-      email: email_addresses[0].email_address,
-      firstName: first_name || '',
-      lastName: last_name || '',
-      imageUrl: image_url,
-    }
-
-    const updatedUser = await updateUser(id, user)
-
-    if (updatedUser) {
-      return NextResponse.json({ message: 'User updated successfully', user: updatedUser })
-    }
-  }
-
-  // Handle User Deleted Event
-  if (eventType === 'user.deleted') {
-    const { id } = evt.data
-
-    if (id) {
-      const deletedUser = await deleteUser(id)
-      if (deletedUser) {
-        return NextResponse.json({ message: 'User deleted successfully', user: deletedUser })
-      }
-    }
+  if (evt.type === 'user.deleted' && evt.data.id) {
+    await deleteUser(evt.data.id)
   }
 
   return new Response('', { status: 200 })

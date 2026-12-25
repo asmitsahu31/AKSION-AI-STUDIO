@@ -311,7 +311,7 @@ export default function VoiceGeneratorPage() {
                     Synthesizing Speech...
                   </h4>
                   <p className="text-sm text-muted-foreground">
-                    Converting "{prompt.length > 40 ? prompt.slice(0, 40) + "..." : prompt}" to {VOICES.find(v => v.id === voice)?.name || voice} voice
+                    Converting &ldquo;{prompt.length > 40 ? prompt.slice(0, 40) + "..." : prompt}&rdquo; to {VOICES.find(v => v.id === voice)?.name || voice} voice
                   </p>
                 </div>
                 <div className="flex justify-center gap-1.5">

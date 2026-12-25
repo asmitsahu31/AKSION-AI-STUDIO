@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Download, Play, Copy, Check, Filter, Image as ImageIcon, Video, History } from "lucide-react";
+import { Download, Copy, Check, Image as ImageIcon, Video, History, Mic } from "lucide-react";
 
 interface Generation {
   id: string;
@@ -20,7 +20,7 @@ interface HistoryClientProps {
 }
 
 export default function HistoryClient({ initialGenerations }: HistoryClientProps) {
-  const [filter, setFilter] = useState<"all" | "image" | "video">("all");
+  const [filter, setFilter] = useState<"all" | "image" | "video" | "voice">("all");
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
   const filteredGenerations = initialGenerations.filter(gen => {
@@ -35,7 +35,7 @@ export default function HistoryClient({ initialGenerations }: HistoryClientProps
       const downloadUrl = window.URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = downloadUrl;
-      link.download = `aksion-${type}-${Date.now()}.${type === 'video' ? 'mp4' : 'webp'}`;
+      link.download = `aksion-${type}-${Date.now()}.${blob.type.split('/')[1]?.replace('mpeg', 'mp3') || 'bin'}`;
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
@@ -84,7 +84,16 @@ export default function HistoryClient({ initialGenerations }: HistoryClientProps
           className={`rounded-full px-5 ${filter === "video" ? "bg-brand-blue-600 hover:bg-brand-blue-500 border-0 text-white" : "bg-white/5 border-white/10 hover:bg-white/10"}`}
         >
           <Video className="w-3.5 h-3.5 mr-2" />
-          Videos
+          Clips
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => setFilter("voice")}
+          className={`rounded-full px-5 ${filter === "voice" ? "bg-brand-purple-600 hover:bg-brand-purple-500 border-0 text-white" : "bg-white/5 border-white/10 hover:bg-white/10"}`}
+        >
+          <Mic className="w-3.5 h-3.5 mr-2" />
+          Voice
         </Button>
       </div>
 
@@ -96,7 +105,7 @@ export default function HistoryClient({ initialGenerations }: HistoryClientProps
            </div>
            <h3 className="text-lg font-semibold text-white/90">No history found</h3>
            <p className="text-sm text-muted-foreground mt-1 text-center max-w-sm">
-             You haven't generated any items matching this filter yet. Try switching tabs or head to a generator to start creating!
+             You have not generated any items matching this filter yet. Try switching tabs or head to a generator to start creating!
            </p>
         </Card>
       ) : (
@@ -104,32 +113,22 @@ export default function HistoryClient({ initialGenerations }: HistoryClientProps
           {filteredGenerations.map((gen) => (
             <Card key={gen.id} className="glass-card overflow-hidden group">
               <div className="relative aspect-video bg-black/50 overflow-hidden flex items-center justify-center">
-                {gen.type === 'video' ? (
-                  <video
-                    src={gen.url}
-                    className="w-full h-full object-cover"
-                    muted
-                    loop
-                    playsInline
-                    onMouseOver={e => (e.target as HTMLVideoElement).play()}
-                    onMouseOut={e => {
-                      (e.target as HTMLVideoElement).pause();
-                      (e.target as HTMLVideoElement).currentTime = 0;
-                    }}
-                  />
+                {gen.type === 'voice' ? (
+                  <audio src={gen.url} controls preload="none" className="w-4/5" />
                 ) : (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
-                    src={`${gen.url}&timestamp=${new Date(gen.createdAt).getTime()}`}
+                    src={gen.url}
                     alt={gen.prompt}
+                    loading="lazy"
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                   />
                 )}
 
                 {/* Badges Overlay */}
                 <div className="absolute top-3 left-3 bg-black/60 backdrop-blur-md px-2.5 py-1 rounded-md text-[10px] font-semibold text-white uppercase tracking-wider flex items-center gap-1.5 border border-white/10">
-                  {gen.type === 'video' ? <Video className="w-3 h-3 text-brand-blue-400" /> : <ImageIcon className="w-3 h-3 text-brand-purple-400" />}
-                  {gen.type}
+                  {gen.type === 'voice' ? <Mic className="w-3 h-3 text-brand-purple-400" /> : gen.type === 'video' ? <Video className="w-3 h-3 text-brand-blue-400" /> : <ImageIcon className="w-3 h-3 text-brand-purple-400" />}
+                  {gen.type === 'video' ? 'clip still' : gen.type}
                 </div>
 
                 <div className="absolute top-3 right-3 bg-black/60 backdrop-blur-md px-2 py-1 rounded-md text-[10px] font-medium text-white/80 border border-white/10">
@@ -137,7 +136,7 @@ export default function HistoryClient({ initialGenerations }: HistoryClientProps
                 </div>
 
                 {/* Hover Actions Overlay */}
-                <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                <div className="absolute bottom-3 right-3 opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity">
                   <Button size="icon" variant="secondary" className="bg-white hover:bg-gray-200 rounded-full shadow-xl" onClick={() => handleDownload(gen.url, gen.type)}>
                     <Download className="w-4 h-4 text-black" />
                   </Button>

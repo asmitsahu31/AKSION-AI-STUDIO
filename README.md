@@ -1,223 +1,50 @@
-<div align="center">
+# AKSION AI Studio
 
-# 🚀 AKSION AI STUDIO
+A full-stack web app that creates images, animated clips and speech from text, and turns meeting notes or
+requirements into structured business documents.
 
-### Create. Imagine. Generate.
+**Stack:** Next.js 15, React 19, TypeScript, PostgreSQL, Drizzle ORM, Clerk, Zod, Tailwind CSS, Vitest
 
-<p>
-An AI-powered platform for generating stunning images and cinematic videos using cutting-edge generative AI models.
-</p>
+## Features
 
-<p>
-<img src="https://img.shields.io/badge/Next.js-15-black?style=for-the-badge&logo=next.js"/>
-<img src="https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white"/>
-<img src="https://img.shields.io/badge/Tailwind_CSS-06B6D4?style=for-the-badge&logo=tailwind-css&logoColor=white"/>
-<img src="https://img.shields.io/badge/Supabase-3ECF8E?style=for-the-badge&logo=supabase&logoColor=white"/>
-<img src="https://img.shields.io/badge/Clerk-6C47FF?style=for-the-badge"/>
-<img src="https://img.shields.io/badge/License-MIT-green?style=for-the-badge"/>
-</p>
+- **Business Assistant:** meeting notes to action items, requirements to test cases, rough points to a client email
+- **AI images** with size, quality and style options
+- **Animated clips:** the server makes a still image; the browser adds camera movement and records the clip
+- **AI voice** with six voices
+- **AI chat, prompt library and history**
 
-</div>
+## How a request works
 
----
+1. Clerk identifies the user and Zod checks the input.
+2. One conditional SQL `UPDATE` takes the credits, so simultaneous requests cannot overspend.
+3. The server calls the AI provider. If it fails, the credits are returned and both steps are recorded.
+4. The file and its history entry are saved in one transaction. Only the owner can open the file.
 
-# ✨ Overview
+For the Business Assistant, the model must answer in a fixed JSON shape. The server checks it with Zod, retries once,
+and returns the credit if the answer is still wrong.
 
-AKSION AI STUDIO is a modern AI-powered creative platform that transforms simple text prompts into stunning images and cinematic videos.
-
-Designed with a clean user experience and powered by state-of-the-art AI models, AKSION AI STUDIO enables creators, designers, developers, and content creators to generate high-quality visuals effortlessly.
-
----
-
-# 🌟 Features
-
-### 🎨 AI Image Generation
-
-Generate realistic, artistic, anime, fantasy, cinematic, and creative images using advanced AI.
-
-### 🎬 AI Video Generation
-
-Transform prompts into engaging AI-generated videos.
-
-### ✍️ Text-to-Image
-
-Create stunning visuals from natural language descriptions.
-
-### 🎥 Text-to-Video
-
-Convert ideas into short cinematic AI videos.
-
-### 🔒 Secure Authentication
-
-User authentication powered by Clerk.
-
-### ☁️ Cloud Database
-
-Fast and secure data management using Supabase.
-
-### ⚡ Lightning Fast
-
-Optimized with Next.js 15 and modern React architecture.
-
-### 🌙 Beautiful UI
-
-Minimal, responsive, and dark-themed interface.
-
----
-
-# 🖼 Preview
-
-> Screenshots and live demo will be added soon.
-
----
-
-# 🛠 Tech Stack
-
-| Frontend | Backend | Database | Authentication | Styling |
-|-----------|----------|-----------|---------------|----------|
-| Next.js 15 | TypeScript | PostgreSQL | Clerk | Tailwind CSS |
-
-### Additional Technologies
-
-- Supabase
-- Drizzle ORM
-- OpenAI API
-- Replicate API
-- Vercel
-
----
-
-# 📂 Project Structure
-
-```text
-AKSION-AI-STUDIO
-│
-├── app
-├── components
-├── lib
-├── public
-├── drizzle
-├── middleware.ts
-├── next.config.ts
-├── tailwind.config.ts
-├── package.json
-└── README.md
-```
-
----
-
-# 🚀 Installation
-
-Clone the repository
-
-```bash
-git clone https://github.com/asmitsahu31/AKSION-AI-STUDIO.git
-```
-
-Navigate into the project
-
-```bash
-cd AKSION-AI-STUDIO
-```
-
-Install dependencies
+## Run it
 
 ```bash
 npm install
-```
-
-Run the development server
-
-```bash
+cp .env.example .env.local   # then fill in the keys
+npm run db:push              # creates the tables
 npm run dev
 ```
 
-Open your browser
+`db:push` reads `DATABASE_URL` from the environment or a `.env` file.
+In Clerk, add a webhook to `/api/webhooks/clerk` for `user.created`, `user.updated` and `user.deleted`.
 
-```
-http://localhost:3000
-```
+## Check it
 
----
-
-# 🔑 Environment Variables
-
-Create a `.env.local` file.
-
-```env
-NEXT_PUBLIC_SUPABASE_URL=YOUR_SUPABASE_URL
-NEXT_PUBLIC_SUPABASE_ANON_KEY=YOUR_SUPABASE_ANON_KEY
-SUPABASE_SERVICE_ROLE_KEY=YOUR_SERVICE_ROLE_KEY
-DATABASE_URL=YOUR_DATABASE_URL
-
-NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=YOUR_CLERK_KEY
-CLERK_SECRET_KEY=YOUR_CLERK_SECRET
-
-OPENAI_API_KEY=YOUR_OPENAI_API_KEY
-REPLICATE_API_TOKEN=YOUR_REPLICATE_TOKEN
+```bash
+npm run typecheck && npm test && npm run build
 ```
 
----
+The credit tests run on a real PostgreSQL engine (PGlite), so no database setup is needed.
 
-# 📌 Roadmap
+## Known limits
 
-- ✅ AI Image Generation
-- ✅ AI Video Generation
-- 🔄 AI Image Editing
-- 🔄 AI Background Removal
-- 🔄 AI Avatar Generator
-- 🔄 AI Voice Generation
-- 🔄 AI Music Generation
-- 🔄 AI Upscaler
-- 🔄 AI Logo Generator
-
----
-
-# 💡 Why AKSION AI STUDIO?
-
-- Professional UI
-- Secure Authentication
-- Modern Tech Stack
-- Scalable Architecture
-- Responsive Design
-- AI-Powered Creativity
-- Easy to Use
-- Fast Performance
-
----
-
-# 🤝 Contributing
-
-Contributions are welcome!
-
-Fork the repository
-
-Create a new branch
-
-Submit a Pull Request
-
----
-
-# ⭐ Support
-
-If you like this project, consider giving it a ⭐ on GitHub.
-
-It helps the project grow and motivates future development.
-
----
-
-# 📄 License
-
-This project is licensed under the MIT License.
-
----
-
-<div align="center">
-
-## 🚀 AKSION AI STUDIO
-
-### Create. Imagine. Generate.
-
-Made with ❤️ using Next.js, TypeScript, Supabase & AI.
-
-</div>
+- Clips are animated still images, not text-to-video.
+- Files are stored in PostgreSQL to keep setup simple. A larger version should use object storage.
+- Credits are free. There is no payment system.

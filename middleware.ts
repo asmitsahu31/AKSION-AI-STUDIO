@@ -4,11 +4,11 @@ const isProtectedRoute = createRouteMatcher([
   "/dashboard(.*)",
   "/image-generator(.*)",
   "/video-generator(.*)",
+  "/voice-generator(.*)",
+  "/assistant(.*)",
   "/chat(.*)",
   "/prompts(.*)",
   "/history(.*)",
-  "/settings(.*)",
-  "/admin(.*)",
 ]);
 
 export default clerkMiddleware(async (auth, req) => {

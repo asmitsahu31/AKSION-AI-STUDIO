@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent } from "@/components/ui/card";
@@ -18,6 +18,12 @@ export default function ImageGeneratorPage() {
   const [result, setResult] = useState<any>(null);
   const [copied, setCopied] = useState(false);
   const { fetchCredits } = useCredits();
+
+  // Opened from the Prompt Library with a saved prompt.
+  useEffect(() => {
+    const saved = new URLSearchParams(window.location.search).get("prompt");
+    if (saved) setPrompt(saved);
+  }, []);
 
   const handleGenerate = async (isRegenerate = false, regenerateType: 'minor' | 'clothing' | 'all' = 'minor') => {
     if (!prompt) {
@@ -109,7 +115,7 @@ export default function ImageGeneratorPage() {
       setProgress(100);
 
       // Preload the image in browser memory first so it loads within a fraction of a second when the loader disappears
-      const imgUrl = `${response.data.url}&timestamp=${Date.now()}`;
+      const imgUrl = response.data.url;
       await new Promise((resolve) => {
         const img = new Image();
         img.src = imgUrl;

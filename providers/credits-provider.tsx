@@ -2,7 +2,6 @@
 
 import React, { createContext, useContext, useState, useEffect, ReactNode } from "react";
 import { useUser } from "@clerk/nextjs";
-import { getUserCredits } from "@/actions/user.action";
 
 type CreditsContextType = {
   credits: number;
@@ -24,8 +23,8 @@ export const CreditsProvider = ({ children }: { children: ReactNode }) => {
 
   const fetchCredits = async () => {
     if (user?.id) {
-      const dbCredits = await getUserCredits(user.id);
-      setCredits(dbCredits);
+      const res = await fetch("/api/credits");
+      if (res.ok) setCredits((await res.json()).credits);
     }
   };
 

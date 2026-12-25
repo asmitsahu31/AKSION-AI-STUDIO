@@ -1,5 +1,4 @@
 import { clsx, type ClassValue } from "clsx";
-import { bgGradient, textGradient, glassmorphism } from "tailwind-merge"; // just custom layout merging
 import { twMerge } from "tailwind-merge";
 
 export function cn(...inputs: ClassValue[]) {

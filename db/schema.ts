@@ -7,6 +7,7 @@ import {
   integer,
   jsonb,
   pgEnum,
+  customType,
 } from "drizzle-orm/pg-core";
 
 export const generationTypeEnum = pgEnum("generation_type", ["image", "video", "voice"]);
@@ -44,6 +45,18 @@ export const generations = pgTable("generations", {
   metadata: jsonb("metadata").$type<Record<string, unknown>>(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+const bytea = customType<{ data: Buffer; driverData: Uint8Array }>({
+  dataType: () => "bytea",
+  fromDriver: (value) => Buffer.from(value),
+});
+
+// The generated file itself, so history keeps working if a provider link expires.
+export const mediaFiles = pgTable("media_files", {
+  generationId: text("generation_id").primaryKey().references(() => generations.id, { onDelete: "cascade" }),
+  mimeType: text("mime_type").notNull(),
+  data: bytea("data").notNull(),
 });
 
 // Chat sessions table

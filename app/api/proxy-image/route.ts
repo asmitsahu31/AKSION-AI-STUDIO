@@ -1,10 +1,14 @@
 import { NextResponse } from 'next/server';
+import { auth } from '@clerk/nextjs/server';
 
 // Proxy route that fetches remote images and serves them locally
-// This bypasses CORS restrictions for Wikipedia/Wikimedia/Unsplash images
+// Kept only so items saved before version 2 still open; new files come from /api/media.
 
 export async function GET(request: Request) {
   try {
+    const { userId } = await auth();
+    if (!userId) return NextResponse.json({ error: 'Please sign in.' }, { status: 401 });
+
     const { searchParams } = new URL(request.url);
     const imageUrl = searchParams.get('url');
 
@@ -23,7 +27,7 @@ export async function GET(request: Request) {
     ];
 
     const urlObj = new URL(imageUrl);
-    const isAllowed = allowedDomains.some(domain => urlObj.hostname === domain || urlObj.hostname.endsWith('.' + domain));
+    const isAllowed = allowedDomains.some(domain => urlObj.protocol === 'https:' && urlObj.hostname === domain);
 
     if (!isAllowed) {
       return NextResponse.json({ error: 'Domain not allowed' }, { status: 403 });
@@ -32,17 +36,20 @@ export async function GET(request: Request) {
     // Fetch the image from the source
     const response = await fetch(imageUrl, {
       headers: {
-        'User-Agent': 'AksionAI/1.0 (https://aksion.ai)',
+        'User-Agent': 'AksionAIStudio/2.0',
         'Accept': 'image/*',
       },
-      redirect: 'follow',
+      redirect: 'error',
     });
 
     if (!response.ok) {
       return NextResponse.json({ error: `Failed to fetch image: ${response.status}` }, { status: 502 });
     }
 
-    const contentType = response.headers.get('content-type') || 'image/jpeg';
+    const contentType = response.headers.get('content-type') || '';
+    if (!contentType.startsWith('image/') || contentType.startsWith('image/svg')) {
+      return NextResponse.json({ error: 'Not an image' }, { status: 502 });
+    }
     const buffer = await response.arrayBuffer();
 
     // Return the image with proper CORS headers
@@ -50,8 +57,7 @@ export async function GET(request: Request) {
       status: 200,
       headers: {
         'Content-Type': contentType,
-        'Cache-Control': 'public, max-age=86400',
-        'Access-Control-Allow-Origin': '*',
+        'Cache-Control': 'private, max-age=86400',
       },
     });
 

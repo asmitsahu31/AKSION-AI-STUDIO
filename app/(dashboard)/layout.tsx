@@ -3,8 +3,6 @@
 import { useState } from "react";
 import { Sidebar } from "@/components/sidebar/sidebar";
 import { Navbar } from "@/components/navbar/navbar";
-import { Sheet, SheetContent } from "@/components/ui/sheet";
-import { Button } from "@/components/ui/button";
 
 export default function DashboardLayout({
   children,

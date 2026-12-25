@@ -89,8 +89,8 @@ const config: Config = {
         sm: "calc(var(--radius) - 4px)",
       },
       fontFamily: {
-        sans: ["var(--font-inter)", ...fontFamily.sans],
-        display: ["var(--font-syne)", ...fontFamily.sans],
+        sans: ["Inter Variable", ...fontFamily.sans],
+        display: ["Syne Variable", ...fontFamily.sans],
         mono: ["var(--font-mono)", ...fontFamily.mono],
       },
       backgroundImage: {
